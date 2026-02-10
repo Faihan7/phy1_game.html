@@ -1,34 +1,198 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plant Physiology Quiz</title>
+    <title>التحدي الشامل: فسيولوجيا المحاليل والغرويات</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #eef2f3; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        #game-container { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); width: 100%; max-width: 700px; text-align: center; border-top: 8px solid #2e7d32; }
+        h1 { color: #1b5e20; font-size: 1.8rem; }
+        .progress-bar { height: 10px; background: #ddd; border-radius: 5px; margin-bottom: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #4caf50; width: 0%; transition: 0.4s; }
+        .question { font-size: 1.25rem; margin-bottom: 25px; color: #333; line-height: 1.6; }
+        .options { display: grid; grid-template-columns: 1fr; gap: 12px; }
+        button { padding: 15px; border: 2px solid #81c784; border-radius: 10px; background: #f9fff9; cursor: pointer; font-size: 1.1rem; transition: 0.2s; font-weight: 500; }
+        button:hover { background: #e8f5e9; border-color: #2e7d32; }
+        #feedback { margin-top: 20px; font-weight: bold; padding: 15px; border-radius: 8px; display: none; line-height: 1.5; }
+        .correct { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .wrong { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        #next-btn { margin-top: 25px; background: #2e7d32; color: white; border: none; padding: 12px 30px; border-radius: 5px; cursor: pointer; display: none; font-size: 1rem; }
+        #score-screen { display: none; }
+    </style>
 </head>
 <body>
-    <h1>Plant Physiology Quiz</h1>
-    <form>
-        <h2>Questions</h2>
-        <ol>
-            <li>What is photosynthesis?</li>
-            <li>Explain the role of chlorophyll in plants.</li>
-            <li>What are the products of photosynthesis?</li>
-            <li>How does transpiration affect plant physiology?</li>
-            <li>What is the role of water in plant cells?</li>
-            <li>Define osmotic pressure and its significance in plants.</li>
-            <li>Differ between xylem and phloem in terms of function.</li>
-            <li>What are stomata and their function in plants?</li>
-            <li>Describe the process of nutrient uptake in plants.</li>
-            <li>What factors affect photosynthesis rates?</li>
-            <li>Discuss the importance of root systems for plant stability.</li>
-            <li>What adaptations do plants have for surviving in arid environments?</li>
-            <li>Define plant hormones and their role in growth and development.</li>
-            <li>Explain the significance of the double membrane in chloroplasts.</li>
-            <li>How do plants respond to different light wavelengths?</li>
-            <li>Describe the composition of colloids and their role in soil chemistry.</li>
-            <li>What is the importance of colloidal solutions in plant nutrient absorption?</li>
-        </ol>
-        <button type="submit">Submit</button>
-    </form>
+
+<div id="game-container">
+    <div id="quiz-screen">
+        <h1>مختبر الفسيولوجيا التفاعلي</h1>
+        <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+        <div id="question-area">
+            <p class="question" id="q-text"></p>
+            <div class="options" id="q-options"></div>
+        </div>
+        <div id="feedback"></div>
+        <button id="next-btn" onclick="loadNextQuestion()">تابعي التحدي ←</button>
+    </div>
+
+    <div id="score-screen">
+        <h1>انتهت الرحلة العلمية!</h1>
+        <p id="final-score" style="font-size: 1.4rem; color: #2e7d32;"></p>
+        <p id="evaluation-msg"></p>
+        <button onclick="location.reload()">إعادة المحاولة</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            q: "لماذا يؤدي نقص المحتوى المائي للخلايا إلى خلل فسيولوجي ملحوظ في النبات؟",
+            options: ["لأنه يقلل حجم الخلية فقط", "لأن الماء مذيب أساسي ومنظم للحرارة ومشارك في البناء الضوئي", "لأن الماء يزيد لزوجة السيتوبلازم"],
+            correct: 1,
+            feedback: "أحسنتِ! الماء ليس مجرد مادة مالئة، بل هو مذيب قطبي ومنظم حراري ويدخل في التفاعلات الكيموحيوية الأساسية [1]."
+        },
+        {
+            q: "تتمثل قوة 'التلاصق' (Adhesion) في قدرة جزيئات الماء على:",
+            options: ["الارتباط ببعضها بروابط هيدروجينية", "الالتصاق بجدران الأوعية والمواد المشحونة كالسليلوز", "التبخر من الثغور التنفسية"],
+            correct: 1,
+            feedback: "صحيح؛ التلاصق يعبر عن جاذبية الماء للمواد القطبية الأخرى كالسليلوز، بينما التماسك هو ترابط جزيئات الماء ببعضها [2]."
+        },
+        {
+            q: "أي من الأنظمة التالية يعد 'ثابتاً' ولا يترسب بمرور الوقت؟",
+            options: ["المعلقات مثل الرمل في الماء", "المحاليل الحقيقية والغروية", "المستحلبات مثل الزيت في الماء"],
+            correct: 1,
+            feedback: "ممتاز؛ المحاليل الحقيقية والغروية تمتاز بالثبات، بينما المعلقات غير ثابتة وتترسب بمرور الوقت [9، 10]."
+        },
+        {
+            q: "إذا أردتِ فصل أملاح ذائبة عن بروتينات في محلول واحد، فما هي العملية الأنسب؟",
+            options: ["الترشيح العادي", "الدياليز (الفصل الغشائي)", "التسخين لدرجة الغليان"],
+            correct: 1,
+            feedback: "ذكية! الدياليز يسمح بمرور جزيئات الأملاح الصغيرة عبر أغشية السيلوفان ويحتجز دقائق البروتين الغروية الكبيرة [3]."
+        },
+        {
+            q: "ما هو العامل الأساسي الذي يمنع دقائق الغرويات 'الكارهة للوسط' من التجمع والترسيب؟",
+            options: ["وجود أغلفة مائية حولها", "حملها لشحنات كهربائية متشابهة تؤدي للتنافر", "حركتها البطيئة جداً"],
+            correct: 1,
+            feedback: "إجابة دقيقة؛ الغرويات الكارهة (Lyophobic) تعتمد في ثباتها على تنافر الشحنات الكهربائية فقط [13، 15]."
+        },
+        {
+            q: "عند إضافة كحول لمحلول 'الآجار' الغروي المحب للماء، فإنه لا يترسب فوراً.. لماذا؟",
+            options: ["لأن الكحول يزيد الشحنات السالبة", "لأن الدقائق تظل تحمل شحنات متشابهة رغم نزع الماء عنها", "لأن الكحول يحفز الحركة البراونية"],
+            correct: 1,
+            feedback: "تحليل رائع؛ نزع الماء (بواسطة الكحول) وحده لا يكفي لترسيب الغروي المحب، بل يجب أيضاً تعادل الشحنات الكهربائية [4]."
+        },
+        {
+            q: "تحول الغروي من حالة السيولة (Sol) إلى الحالة الهالمية (Gel) يسمى:",
+            options: ["السيولة (Solation)", "التصلب (Gelation)", "التبلور"],
+            correct: 1,
+            feedback: "صحيح؛ التصلب هو التحول للصورة الهالمية، وتعرف هذه الظاهرة بانعكاس الأطوار [5]."
+        },
+        {
+            q: "تزداد سرعة 'الحركة البراونية' في المحاليل الغروية بـ:",
+            options: ["زيادة درجة الحرارة", "زيادة حجم الدقائق", "تبريد المحلول"],
+            correct: 0,
+            feedback: "بالضبط؛ مصدر هذه الحركة هو دفع جزيئات وسط الانتشار للدقائق، وتزداد طاقتها الحركية بارتفاع الحرارة [6]."
+        },
+        {
+            q: "ظاهرة 'تندال' تفسر رؤية مسار الضوء بوضوح في الضباب، وسبب ذلك:",
+            options: ["انكسار الضوء داخل قطرات الماء", "تشتت الضوء لسقوطه على دقائق غروية أكبر حجماً من جزيئات المحلول الحقيقي", "امتصاص الدقائق الغروية للضوء"],
+            correct: 1,
+            feedback: "مبدعة؛ الدقائق الغروية تشتت الضوء (Scattering) لأن أحجامها تسمح بذلك، بخلاف المحاليل الحقيقية [22، 23]."
+        },
+        {
+            q: "تكتسب الدقائق الغروية القدرة على 'التجمع السطحي' (Adsorption) نتيجة:",
+            options: ["زيادة مساحة السطح الكلية عند تفتيت المادة لأحجام متناهية الصغر", "انخفاض لزوجة وسط الانتشار", "شحنتها الكهربائية المتعادلة"],
+            correct: 0,
+            feedback: "رائع؛ تفتيت المادة لأحجام غروية يزيد مساحة سطحها بشكل هائل، مما يمنحها قدرة عالية على جذب المواد لسطحها [24، 25]."
+        },
+        {
+            q: "لماذا تمتاز الغرويات المحبة للماء (مثل السيتوبلازم) بلزوجة عالية؟",
+            options: ["بسبب كبر حجم جزيئات المذيب", "لوجود كمية كبيرة من الماء المرتبط في صورة أغلفة حول الدقائق", "لأنها كارهة لوسط الانتشار"],
+            correct: 1,
+            feedback: "إجابة خبيرة؛ الأغلفة المائية المرتبطة بالدقائق تزيد من مقاومة الانسياب، أي تزيد اللزوجة [7]."
+        },
+        {
+            q: "تعتبر بروتينات السيتوبلازم مواداً 'أمفوتيرية' لأنها:",
+            options: ["تذوب في الماء والزيت معاً", "تسلك سلوك الأحماض أو القواعد حسب تركيز أيون الهيدروجين بالوسط", "دائماً تحمل شحنة متعادلة"],
+            correct: 1,
+            feedback: "ممتاز؛ الخاصية الأمفوتيرية تسمح للبروتينات بالتفاعل كحمض أو قاعدة حسب الوسط المحيط [7]."
+        },
+        {
+            q: "أي من المكونات التالية يوجد في السيتوبلازم بصورة 'مستحلب'؟",
+            options: ["البروتينات", "الأملاح والسكريات", "الدهون"],
+            correct: 2,
+            feedback: "صحيح؛ السيتوبلازم نظام معقد يضم البروتينات (غروي)، السكريات (محلول حقيقي)، والدهون (مستحلب) [8]."
+        },
+        {
+            q: "إذا تجمد البروتين داخل السيتوبلازم (تجلط)، فهل يمكن إعادته لصورته السائلة بالحرارة؟",
+            options: ["نعم، لأنها ظاهرة منعكسة", "لا، ويؤدي ذلك لموت الخلية", "نعم، بإضافة مزيد من الماء"],
+            correct: 1,
+            feedback: "تحليل دقيق؛ تجمد البروتين داخل الخلية غير عكسي ويؤدي لموتها، بخلاف سلوك الجيلاتين خارج الخلية [9]."
+        },
+        {
+            q: "رؤية دقائق الغرويات تتطلب ميكروسكوباً خاصاً يسمى:",
+            options: ["الميكروسكوب الضوئي البسيط", "الميكروسكوب الفوقي (Ultra microscope)", "الميكروسكوب التشريحي"],
+            correct: 1,
+            feedback: "أحسنتِ! الميكروسكوب الفوقي هو الأداة الوحيدة لرصد حركة ودقائق الغرويات التي لا ترى بالمجهر العادي [10]."
+        }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        const qArea = quizData[currentQ];
+        document.getElementById('q-text').innerText = (currentQ + 1) + ". " + qArea.q;
+        const optionsDiv = document.getElementById('q-options');
+        optionsDiv.innerHTML = '';
+        qArea.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index);
+            optionsDiv.appendChild(btn);
+        });
+        document.getElementById('progress').style.width = ((currentQ / quizData.length) * 100) + "%";
+    }
+
+    function checkAnswer(selected) {
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        feedback.style.display = 'block';
+        
+        const optionsBtns = document.querySelectorAll('.options button');
+        optionsBtns.forEach(btn => btn.disabled = true);
+
+        if(selected === quizData[currentQ].correct) {
+            feedback.innerText = "✓ " + quizData[currentQ].feedback;
+            feedback.className = "correct";
+            score++;
+        } else {
+            feedback.innerText = "✗ " + quizData[currentQ].feedback;
+            feedback.className = "wrong";
+        }
+        nextBtn.style.display = 'inline-block';
+    }
+
+    function loadNextQuestion() {
+        currentQ++;
+        if(currentQ < quizData.length) {
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+            loadQuestion();
+        } else {
+            showScore();
+        }
+    }
+
+    function showScore() {
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('score-screen').style.display = 'block';
+        document.getElementById('final-score').innerText = `حصلتِ على ${score} من ${quizData.length}`;
+        let msg = score > 12 ? "أنتِ متميزة جداً في فسيولوجيا النبات!" : "بداية جيدة، مراجعة المصادر ستجعلكِ أفضل.";
+        document.getElementById('evaluation-msg').innerText = msg;
+    }
+
+    loadQuestion();
+</script>
+
 </body>
 </html>
