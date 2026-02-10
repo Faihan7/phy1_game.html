@@ -1,129 +1,34 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>تحدي فسيولوجيا النبات - المحاضرة الأولى</title>
-    <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f7f0; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        #game-container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 80%; max-width: 600px; text-align: center; }
-        h1 { color: #2e7d32; }
-        .question { font-size: 1.2rem; margin-bottom: 20px; color: #333; font-weight: bold; }
-        .options { display: grid; grid-template-columns: 1fr; gap: 10px; }
-        button { padding: 12px; border: 2px solid #4caf50; border-radius: 8px; background: white; cursor: pointer; font-size: 1rem; transition: 0.3s; }
-        button:hover { background: #e8f5e9; }
-        #feedback { margin-top: 20px; font-weight: bold; padding: 10px; border-radius: 5px; display: none; }
-        .correct { background: #c8e6c9; color: #2e7d32; }
-        .wrong { background: #ffcdd2; color: #c62828; }
-        #next-btn { margin-top: 20px; background: #2e7d32; color: white; border: none; padding: 10px 20px; display: none; }
-        #score-screen { display: none; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Physiology Quiz</title>
 </head>
 <body>
-
-<div id="game-container">
-    <div id="quiz-screen">
-        <h1>تحدي فسيولوجيا النبات (1)</h1>
-        <p>عزيزتي الطالبة، اختبري معلوماتك في مفاهيم المحاضرة الأولى</p>
-        <div id="question-area">
-            <p class="question" id="q-text"></p>
-            <div class="options" id="q-options"></div>
-        </div>
-        <div id="feedback"></div>
-        <button id="next-btn" onclick="loadNextQuestion()">السؤال التالي</button>
-    </div>
-
-    <div id="score-screen">
-        <h1>أحسنتِ يا دكتورة المستقبل!</h1>
-        <p id="final-score"></p>
-        <button onclick="location.reload()">إعادة التحدي</button>
-    </div>
-</div>
-
-<script>
-    const quizData = [
-        {
-            q: "ما هي نسبة الماء التقريبية في النباتات العشبية النشطة فسيولوجياً؟",
-            options: ["50% - 75%", "85% - 95%", "10% - 20%"],
-            correct: 1,
-            hint: "الماء هو المكون الأساسي للحياة في الأنسجة العشبية [1]."
-        },
-        {
-            q: "ارتباط جزيئات الماء بجدران الأوعية والسليلوز يسمى خاصية:",
-            options: ["التماسك", "التوتر السطحي", "التلاصق"],
-            correct: 2,
-            hint: "التلاصق هو قدرة الماء على الالتصاق بالأسطح المشحونة [2]."
-        },
-        {
-            q: "أي نوع من المحاليل يبلغ حجم دقائقه بين 0.001 و 0.1 ميكرون؟",
-            options: ["المحلول الحقيقي", "المحلول الغروي", "المحلول المعلق"],
-            correct: 1,
-            hint: "هذا الحجم يمثل الحالة الوسطى بين المحاليل الحقيقية والمعلقات [3]."
-        },
-        {
-            q: "يمكن رؤية دقائق المحلول الغروي باستخدام:",
-            options: ["العين المجردة", "الميكروسكوب العادي", "الميكروسكوب الفوقي"],
-            correct: 2,
-            hint: "الدقائق الغروية تحتاج لتقنية بصرية خاصة لرصدها [4]."
-        },
-        {
-            q: "تشتت الأشعة الضوئية عند مرورها في محلول غروي يعرف بظاهرة:",
-            options: ["براون", "تندال", "الدياليز"],
-            correct: 1,
-            hint: "هذه الظاهرة هي التي تفسر رؤية مسار الضوء في الضباب [5]."
-        }
-    ];
-
-    let currentQ = 0;
-    let score = 0;
-
-    function loadQuestion() {
-        const qArea = quizData[currentQ];
-        document.getElementById('q-text').innerText = qArea.q;
-        const optionsDiv = document.getElementById('q-options');
-        optionsDiv.innerHTML = '';
-        qArea.options.forEach((opt, index) => {
-            const btn = document.createElement('button');
-            btn.innerText = opt;
-            btn.onclick = () => checkAnswer(index);
-            optionsDiv.appendChild(btn);
-        });
-    }
-
-    function checkAnswer(selected) {
-        const feedback = document.getElementById('feedback');
-        const nextBtn = document.getElementById('next-btn');
-        feedback.style.display = 'block';
-        
-        if(selected === quizData[currentQ].correct) {
-            feedback.innerText = "إجابة صحيحة! " + quizData[currentQ].hint;
-            feedback.className = "correct";
-            score++;
-        } else {
-            feedback.innerText = "للأسف، إجابة خاطئة. " + quizData[currentQ].hint;
-            feedback.className = "wrong";
-        }
-        nextBtn.style.display = 'inline-block';
-    }
-
-    function loadNextQuestion() {
-        currentQ++;
-        if(currentQ < quizData.length) {
-            document.getElementById('feedback').style.display = 'none';
-            document.getElementById('next-btn').style.display = 'none';
-            loadQuestion();
-        } else {
-            showScore();
-        }
-    }
-
-    function showScore() {
-        document.getElementById('quiz-screen').style.display = 'none';
-        document.getElementById('score-screen').style.display = 'block';
-        document.getElementById('final-score').innerText = `لقد أجبتِ على ${score} من أصل ${quizData.length} أسئلة بشكل صحيح.`;
-    }
-
-    loadQuestion();
-</script>
-
+    <h1>Plant Physiology Quiz</h1>
+    <form>
+        <h2>Questions</h2>
+        <ol>
+            <li>What is photosynthesis?</li>
+            <li>Explain the role of chlorophyll in plants.</li>
+            <li>What are the products of photosynthesis?</li>
+            <li>How does transpiration affect plant physiology?</li>
+            <li>What is the role of water in plant cells?</li>
+            <li>Define osmotic pressure and its significance in plants.</li>
+            <li>Differ between xylem and phloem in terms of function.</li>
+            <li>What are stomata and their function in plants?</li>
+            <li>Describe the process of nutrient uptake in plants.</li>
+            <li>What factors affect photosynthesis rates?</li>
+            <li>Discuss the importance of root systems for plant stability.</li>
+            <li>What adaptations do plants have for surviving in arid environments?</li>
+            <li>Define plant hormones and their role in growth and development.</li>
+            <li>Explain the significance of the double membrane in chloroplasts.</li>
+            <li>How do plants respond to different light wavelengths?</li>
+            <li>Describe the composition of colloids and their role in soil chemistry.</li>
+            <li>What is the importance of colloidal solutions in plant nutrient absorption?</li>
+        </ol>
+        <button type="submit">Submit</button>
+    </form>
 </body>
 </html>
